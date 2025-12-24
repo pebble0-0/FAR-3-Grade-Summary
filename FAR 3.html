@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAR 3 Grade Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 1);
+            border: 1px solid #e2e8f0;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .score-box {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .score-box:last-child { border-bottom: none; }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">FAR 3</h1>
+            <h2 class="text-xl font-medium text-slate-600">Financial Accounting & Reporting 3</h2>
+            <div class="h-1 w-20 bg-blue-600 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="glass-card rounded-3xl shadow-xl p-8 mb-8">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-grow">
+                    <label for="studentId" class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 ml-1">Student Number</label>
+                    <input type="text" id="studentId" 
+                           placeholder="Enter Student No. (e.g. 2018100082)"
+                           class="w-full px-5 py-4 rounded-2xl border-2 border-slate-100 focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 outline-none transition-all text-lg"
+                           onkeypress="if(event.key === 'Enter') searchGrade()">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="searchGrade()" 
+                            class="w-full md:w-auto bg-slate-900 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-lg active:transform active:scale-95">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="resultArea" class="hidden fade-in space-y-6">
+            <!-- Student Profile Header -->
+            <div class="bg-blue-600 rounded-3xl p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10">
+                    <h3 id="studentName" class="text-2xl md:text-3xl font-bold mb-1"></h3>
+                    <p id="displayId" class="text-blue-100 font-medium tracking-wide"></p>
+                </div>
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-blue-500 rounded-full opacity-20"></div>
+            </div>
+
+            <!-- Detailed Breakdown Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Midterm Breakdown -->
+                <div class="glass-card rounded-3xl overflow-hidden shadow-sm">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                        <h4 class="font-bold text-slate-800">Midterm Details</h4>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-1">
+                            <div class="score-box"><span class="text-slate-500">Seatwork 2 (10)</span><span id="mt_s2" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Recitation 1 (10)</span><span id="mt_r1" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Quiz 1 (40)</span><span id="mt_q1" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Quiz 2 (48)</span><span id="mt_q2" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Term Exam (60)</span><span id="mt_exam" class="font-bold"></span></div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Midterm Raw</p>
+                                <p id="mt_raw" class="text-lg font-bold text-slate-700"></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold text-blue-400 uppercase">Encoded Grade</p>
+                                <p id="mt_encoded" class="text-3xl font-black text-blue-600"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Term Breakdown -->
+                <div class="glass-card rounded-3xl overflow-hidden shadow-sm">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                        <h4 class="font-bold text-slate-800">Final Term Details</h4>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-1">
+                            <div class="score-box"><span class="text-slate-500">Seatwork 1 (18)</span><span id="ft_s1" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Quiz 1 (40)</span><span id="ft_q1" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Quiz 2 (50)</span><span id="ft_q2" class="font-bold"></span></div>
+                            <div class="score-box"><span class="text-slate-500">Term Exam (60)</span><span id="ft_exam" class="font-bold"></span></div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Final Raw</p>
+                                <p id="ft_raw" class="text-lg font-bold text-slate-700"></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold text-green-400 uppercase">Encoded Grade</p>
+                                <p id="ft_encoded" class="text-3xl font-black text-green-600"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Summary -->
+            <div class="glass-card rounded-3xl p-6 flex justify-between items-center border-l-8 border-l-blue-600">
+                <span class="font-bold text-slate-600">General Average (Raw)</span>
+                <span id="gen_ave" class="text-2xl font-black text-slate-900"></span>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorArea" class="hidden fade-in mt-4 p-6 bg-red-50 border border-red-100 text-red-600 rounded-2xl text-center font-semibold shadow-sm">
+            <svg class="w-10 h-10 mx-auto mb-2 text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            Student ID not found in the FAR 3 list.
+        </div>
+
+        <footer class="mt-12 text-center text-slate-400 text-sm">
+            &copy; 2025 Grade System - FAR 3 - J.Q.Poquiz, CPA
+        </footer>
+    </div>
+
+    <script>
+        // Finalized complete student list data
+        const gradeData = [
+            { id: "2024101315", name: "ACABO, Hisbon Jeric Neri", mt_s2: 4, mt_r1: 10, mt_q1: 14, mt_q2: 18, mt_exam: 21, ft_s1: 18, ft_q1: 16, ft_q2: 15, ft_exam: 26, mt_raw: 3.37, ft_raw: 3.06, ave: 3.215, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100990", name: "ARCILLA, Achim Hezron Santotome", mt_s2: 7, mt_r1: 10, mt_q1: 25, mt_q2: 25, mt_exam: 32, ft_s1: 15, ft_q1: 23, ft_q2: 33, ft_exam: 34, mt_raw: 2.5557, ft_raw: 2.4920, ave: 2.5239, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100904", name: "BERNABE, Kristel Madeline Pagarigan", mt_s2: 8, mt_r1: 10, mt_q1: 18, mt_q2: 28, mt_exam: 30, ft_s1: 18, ft_q1: 23, ft_q2: 35, ft_exam: 36, mt_raw: 2.7333, ft_raw: 2.30, ave: 2.5167, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024101615", name: "BERNARDO, Jaina Julia Reign Bonus", mt_s2: 5, mt_r1: 10, mt_q1: 10, mt_q2: 15, mt_exam: 22, ft_s1: 0, ft_q1: 14, ft_q2: 16, ft_exam: 23, mt_raw: 3.4340, ft_raw: 3.7740, ave: 3.6040, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100084", name: "CAPILI, Thea Jayne Enriquez", mt_s2: 8, mt_r1: 10, mt_q1: 22, mt_q2: 25, mt_exam: 34, ft_s1: 18, ft_q1: 25, ft_q2: 29, ft_exam: 33, mt_raw: 2.5833, ft_raw: 2.4460, ave: 2.5147, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100992", name: "CAYABYAB, John Lester", mt_s2: 9, mt_r1: 8, mt_q1: 10, mt_q2: 26, mt_exam: 25, ft_s1: 17, ft_q1: 25, ft_q2: 23, ft_exam: 39, mt_raw: 3.0842, ft_raw: 2.3953, ave: 2.7398, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100975", name: "CORPUZ, Astrid Lorrine Castillo", mt_s2: 6, mt_r1: 9, mt_q1: 20, mt_q2: 35, mt_exam: 32, ft_s1: 17, ft_q1: 20, ft_q2: 27, ft_exam: 37, mt_raw: 2.5641, ft_raw: 2.4913, ave: 2.5277, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100130", name: "CORTES, Gene Gabriel Parcasio", mt_s2: 6, mt_r1: 10, mt_q1: 23, mt_q2: 27, mt_exam: 29, ft_s1: 15, ft_q1: 28, ft_q2: 33, ft_exam: 36, mt_raw: 2.6878, ft_raw: 2.3320, ave: 2.5099, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100550", name: "CRISTOBAL, Princess Mia Candelaria", mt_s2: 6, mt_r1: 10, mt_q1: 11, mt_q2: 17, mt_exam: 23, ft_s1: 16, ft_q1: 19, ft_q2: 27, ft_exam: 25, mt_raw: 3.2724, ft_raw: 2.9047, ave: 3.0885, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024101118", name: "CRUZ, Cybel Allen Novenario", mt_s2: 7, mt_r1: 10, mt_q1: 23, mt_q2: 33, mt_exam: 31, ft_s1: 15, ft_q1: 22, ft_q2: 30, ft_exam: 43, mt_raw: 2.5500, ft_raw: 2.2900, ave: 2.4200, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100789", name: "DE DIOS, Tristan John Antonio", mt_s2: 7, mt_r1: 8, mt_q1: 25, mt_q2: 30, mt_exam: 32, ft_s1: 12, ft_q1: 29, ft_q2: 38, ft_exam: 43, mt_raw: 2.5612, ft_raw: 2.1220, ave: 2.3416, mt_enc: "2.50", ft_enc: "2.25" },
+            { id: "2024100005", name: "DELA CRUZ, Frances Cancio", mt_s2: 5, mt_r1: 10, mt_q1: 19, mt_q2: 26, mt_exam: 37, ft_s1: 18, ft_q1: 20, ft_q2: 34, ft_exam: 41, mt_raw: 2.5934, ft_raw: 2.2260, ave: 2.4097, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2023100308", name: "DIMARUCOT, Edison Roy", mt_s2: 10, mt_r1: 10, mt_q1: 30, mt_q2: 41, mt_exam: 45, ft_s1: 16, ft_q1: 29, ft_q2: 38, ft_exam: 38, mt_raw: 1.7262, ft_raw: 2.1387, ave: 1.9324, mt_enc: "1.75", ft_enc: "2.00" },
+            { id: "2024100575", name: "DIZON, Lyka Manuel", mt_s2: 7, mt_r1: 10, mt_q1: 17, mt_q2: 40, mt_exam: 39, ft_s1: 12, ft_q1: 28, ft_q2: 31, ft_exam: 46, mt_raw: 2.3133, ft_raw: 2.1640, ave: 2.2387, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100889", name: "ESCAREZ, Esferr Andal", mt_s2: 9, mt_r1: 10, mt_q1: 25, mt_q2: 27, mt_exam: 30, ft_s1: 12, ft_q1: 24, ft_q2: 20, ft_exam: 33, mt_raw: 2.5800, ft_raw: 2.8100, ave: 2.6950, mt_enc: "2.50", ft_enc: "2.75" },
+            { id: "2023104359", name: "EUGENIO, John Michael Melecotones", mt_s2: 3, mt_r1: 10, mt_q1: 18, mt_q2: 11, mt_exam: 16, ft_s1: 15, ft_q1: 11, ft_q2: 16, ft_exam: 32, mt_raw: 3.5910, ft_raw: 3.0640, ave: 3.3275, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100223", name: "GOMEZ, Trixie Joy Cordero", mt_s2: 6, mt_r1: 10, mt_q1: 21, mt_q2: 29, mt_exam: 38, ft_s1: 17, ft_q1: 20, ft_q2: 31, ft_exam: 34, mt_raw: 2.4767, ft_raw: 2.5173, ave: 2.4970, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100565", name: "GONZALES, Kristine Nicole Canlas", mt_s2: 8, mt_r1: 10, mt_q1: 22, mt_q2: 28, mt_exam: 33, ft_s1: 18, ft_q1: 22, ft_q2: 34, ft_exam: 38, mt_raw: 2.5633, ft_raw: 2.2760, ave: 2.4197, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2022300995", name: "GUALDAD, Ma. Cristina Cabalu", mt_s2: 4, mt_r1: 8, mt_q1: 15, mt_q2: 15, mt_exam: 30, ft_s1: 14, ft_q1: 16, ft_q2: 19, ft_exam: 30, mt_raw: 3.1900, ft_raw: 3.0093, ave: 3.0997, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100170", name: "GUEVARRA, Ivan Paul Manalo", mt_s2: 10, mt_r1: 10, mt_q1: 27, mt_q2: 32, mt_exam: 36, ft_s1: 15, ft_q1: 21, ft_q2: 23, ft_exam: 30, mt_raw: 2.2467, ft_raw: 2.8120, ave: 2.5293, mt_enc: "2.25", ft_enc: "2.50" },
+            { id: "2024101715", name: "GUTIERREZ, Vinz Harry Narciso", mt_s2: 8, mt_r1: 10, mt_q1: 4, mt_q2: 9, mt_exam: 23, ft_s1: 16, ft_q1: 13, ft_q2: 14, ft_exam: 20, mt_raw: 3.5400, ft_raw: 3.3827, ave: 3.4613, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100436", name: "ILDEFONSO, Hyacinth Jade Santos", mt_s2: 10, mt_r1: 10, mt_q1: 19, mt_q2: 23, mt_exam: 30, ft_s1: 18, ft_q1: 23, ft_q2: 35, ft_exam: 38, mt_raw: 2.7367, ft_raw: 2.2400, ave: 2.4883, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2023100357", name: "LACUESTA, Fhrex Elijah Esteban", mt_s2: 9, mt_r1: 10, mt_q1: 11, mt_q2: 17, mt_exam: 28, ft_s1: 16, ft_q1: 16, ft_q2: 25, ft_exam: 24, mt_raw: 3.0867, ft_raw: 3.0267, ave: 3.0567, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100571", name: "MACALONG, Exequiel Gracia", mt_s2: 7, mt_r1: 10, mt_q1: 16, mt_q2: 17, mt_exam: 19, ft_s1: 16, ft_q1: 20, ft_q2: 26, ft_exam: 31, mt_raw: 3.2825, ft_raw: 2.7207, ave: 3.0016, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100226", name: "MAGTOTO, Irish Flores", mt_s2: 10, mt_r1: 9, mt_q1: 21, mt_q2: 25, mt_exam: 31, ft_s1: 18, ft_q1: 20, ft_q2: 27, ft_exam: 29, mt_raw: 2.6783, ft_raw: 2.6980, ave: 2.6882, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024100674", name: "MALIWAT, Erren Keith Asio", mt_s2: 7, mt_r1: 9, mt_q1: 21, mt_q2: 24, mt_exam: 26, ft_s1: 16, ft_q1: 20, ft_q2: 31, ft_exam: 37, mt_raw: 2.8882, ft_raw: 2.4607, ave: 2.6744, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2023104374", name: "MAMINTAL, Princess Samarah H.salic", mt_s2: 5, mt_r1: 10, mt_q1: 7, mt_q2: 14, mt_exam: 22, ft_s1: 13, ft_q1: 11, ft_q2: 15, ft_exam: 23, mt_raw: 3.5167, ft_raw: 3.4167, ave: 3.4667, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101078", name: "MANGUERA, Shamel Jamaeka Venterez", mt_s2: 5, mt_r1: 10, mt_q1: 25, mt_q2: 29, mt_exam: 38, ft_s1: 17, ft_q1: 23, ft_q2: 35, ft_exam: 41, mt_raw: 2.4267, ft_raw: 2.1833, ave: 2.3050, mt_enc: "2.50", ft_enc: "2.25" },
+            { id: "2024101322", name: "MARCOS, Cyrene Cadangan", mt_s2: 6, mt_r1: 10, mt_q1: 28, mt_q2: 40, mt_exam: 42, ft_s1: 18, ft_q1: 26, ft_q2: 38, ft_exam: 43, mt_raw: 2.0333, ft_raw: 1.9820, ave: 2.0077, mt_enc: "2.00", ft_enc: "2.00" },
+            { id: "2024100614", name: "MATA, Clarisse Miranda", mt_s2: 7, mt_r1: 10, mt_q1: 26, mt_q2: 28, mt_exam: 34, ft_s1: 17, ft_q1: 22, ft_q2: 31, ft_exam: 39, mt_raw: 2.4833, ft_raw: 2.3273, ave: 2.4053, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024101216", name: "PANLILIO, Janelle Catubay", mt_s2: 8, mt_r1: 9, mt_q1: 10, mt_q2: 14, mt_exam: 14, ft_s1: 17, ft_q1: 19, ft_q2: 12, ft_exam: 24, mt_raw: 3.6517, ft_raw: 3.1413, ave: 3.3965, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100399", name: "PEROTE, Markuz Nathaniel Surla", mt_s2: 7, mt_r1: 8, mt_q1: 14, mt_q2: 20, mt_exam: 27, ft_s1: 17, ft_q1: 17, ft_q2: 19, ft_exam: 26, mt_raw: 3.1417, ft_raw: 3.0093, ave: 3.0755, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100232", name: "RAMOS, Ejay Dimarucot", mt_s2: 10, mt_r1: 10, mt_q1: 18, mt_q2: 22, mt_exam: 29, ft_s1: 18, ft_q1: 23, ft_q2: 31, ft_exam: 34, mt_raw: 2.8033, ft_raw: 2.4240, ave: 2.6137, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2022103543", name: "ROMBAOA, Kate Dianne Galleon", mt_s2: 5, mt_r1: 9, mt_q1: 6, mt_q2: 11, mt_exam: 23, ft_s1: 12, ft_q1: 9, ft_q2: 14, ft_exam: 19, mt_raw: 3.6017, ft_raw: 3.6260, ave: 3.6138, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100093", name: "SABADO, Allysa Rain", mt_s2: 4, mt_r1: 10, mt_q1: 21, mt_q2: 32, mt_exam: 42, ft_s1: 17, ft_q1: 26, ft_q2: 27, ft_exam: 38, mt_raw: 2.3795, ft_raw: 2.3413, ave: 2.3604, mt_enc: "2.50", ft_enc: "2.25" },
+            { id: "2024100105", name: "SALAZAR, Nicole Miranda", mt_s2: 6, mt_r1: 10, mt_q1: 15, mt_q2: 31, mt_exam: 27, ft_s1: 17, ft_q1: 22, ft_q2: 28, ft_exam: 37, mt_raw: 2.8933, ft_raw: 2.4353, ave: 2.6643, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024101116", name: "SANGALANG, Francis Emir De Leon", mt_s2: 6, mt_r1: 10, mt_q1: 14, mt_q2: 18, mt_exam: 26, ft_s1: 18, ft_q1: 10, ft_q2: 24, ft_exam: 34, mt_raw: 3.1600, ft_raw: 2.7960, ave: 2.9780, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100393", name: "SANTOS, Jaslyn Ann Galimba", mt_s2: 7, mt_r1: 9, mt_q1: 13, mt_q2: 18, mt_exam: 29, ft_s1: 14, ft_q1: 15, ft_q2: 23, ft_exam: 30, mt_raw: 3.1050, ft_raw: 2.9653, ave: 3.0352, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024800195", name: "SANTOS, Keilah Kriselle Tarli", mt_s2: 9, mt_r1: 8, mt_q1: 20, mt_q2: 41, mt_exam: 42, ft_s1: 17, ft_q1: 24, ft_q2: 37, ft_exam: 45, mt_raw: 2.0711, ft_raw: 2.0113, ave: 2.0412, mt_enc: "2.00", ft_enc: "2.00" },
+            { id: "2024100326", name: "SANTOS, Raiza Gomez", mt_s2: 6, mt_r1: 10, mt_q1: 18, mt_q2: 32, mt_exam: 35, ft_s1: 17, ft_q1: 24, ft_q2: 34, ft_exam: 44, mt_raw: 2.5767, ft_raw: 2.0893, ave: 2.3330, mt_enc: "2.50", ft_enc: "2.25" },
+            { id: "2024100770", name: "SERRANO, Heaven Leah Marcelina Romero", mt_s2: 8, mt_r1: 10, mt_q1: 21, mt_q2: 25, mt_exam: 33, ft_s1: 17, ft_q1: 24, ft_q2: 27, ft_exam: 33, mt_raw: 2.5739, ft_raw: 2.5313, ave: 2.5526, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100019", name: "SIAOTONG, Arisha Jean Ibarra", mt_s2: 8, mt_r1: 10, mt_q1: 24, mt_q2: 28, mt_exam: 32, ft_s1: 17, ft_q1: 22, ft_q2: 29, ft_exam: 40, mt_raw: 2.5533, ft_raw: 2.3293, ave: 2.4413, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024101229", name: "TEODORO, Janine Ferrer", mt_s2: 10, mt_r1: 10, mt_q1: 24, mt_q2: 29, mt_exam: 28, ft_s1: 18, ft_q1: 18, ft_q2: 32, ft_exam: 45, mt_raw: 2.5967, ft_raw: 2.1780, ave: 2.3873, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100871", name: "TIAMZON, Seiichi Kenn", mt_s2: 10, mt_r1: 10, mt_q1: 29, mt_q2: 41, mt_exam: 43, ft_s1: 18, ft_q1: 28, ft_q2: 40, ft_exam: 44, mt_raw: 1.8467, ft_raw: 1.8800, ave: 1.8633, mt_enc: "1.75", ft_enc: "1.75" },
+            { id: "2024100234", name: "TIMBOL, Angel Aloro", mt_s2: 10, mt_r1: 10, mt_q1: 28, mt_q2: 43, mt_exam: 43, ft_s1: 18, ft_q1: 28, ft_q2: 41, ft_exam: 40, mt_raw: 1.8333, ft_raw: 1.9840, ave: 1.9087, mt_enc: "1.75", ft_enc: "2.00" },
+            { id: "2024100856", name: "TINARIPE, Rhea Mae Supan", mt_s2: 10, mt_r1: 10, mt_q1: 27, mt_q2: 42, mt_exam: 41, ft_s1: 18, ft_q1: 21, ft_q2: 33, ft_exam: 46, mt_raw: 1.9300, ft_raw: 2.0720, ave: 2.0010, mt_enc: "2.00", ft_enc: "2.00" },
+            { id: "2024101736", name: "TOLENTINO, Roland Christian Manalang", mt_s2: 8, mt_r1: 10, mt_q1: 20, mt_q2: 18, mt_exam: 33, ft_s1: 16, ft_q1: 20, ft_q2: 31, ft_exam: 24, mt_raw: 2.7700, ft_raw: 2.8507, ave: 2.8103, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024100146", name: "TORIO, Princess Hernando", mt_s2: 8, mt_r1: 8, mt_q1: 19, mt_q2: 16, mt_exam: 27, ft_s1: 15, ft_q1: 20, ft_q2: 19, ft_exam: 25, mt_raw: 3.0783, ft_raw: 3.0460, ave: 3.0622, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024101719", name: "TORRES, Job Alexander Cabading", mt_s2: 10, mt_r1: 10, mt_q1: 26, mt_q2: 39, mt_exam: 29, ft_s1: 17, ft_q1: 23, ft_q2: 32, ft_exam: 45, mt_raw: 2.3600, ft_raw: 2.1113, ave: 2.2357, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100397", name: "VARGAS, Denmark Bunacruz", mt_s2: 7, mt_r1: 10, mt_q1: 20, mt_q2: 16, mt_exam: 35, ft_s1: 16, ft_q1: 23, ft_q2: 24, ft_exam: 30, mt_raw: 2.7733, ft_raw: 2.7227, ave: 2.7480, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024100231", name: "YALUNG, Blessed Zhyrelle Gania", mt_s2: 4, mt_r1: 10, mt_q1: 21, mt_q2: 23, mt_exam: 26, ft_s1: 17, ft_q1: 23, ft_q2: 32, ft_exam: 39, mt_raw: 2.9967, ft_raw: 2.2913, ave: 2.6440, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100479", name: "YUMUL, Harnielyn Bugarin", mt_s2: 6, mt_r1: 10, mt_q1: 6, mt_q2: 15, mt_exam: 24, ft_s1: 16, ft_q1: 15, ft_q2: 17, ft_exam: 25, mt_raw: 3.4084, ft_raw: 3.1447, ave: 3.2765, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100277", name: "AGUSTIN, Allen Steven Manalo", mt_s2: 2, mt_r1: 8, mt_q1: 19, mt_q2: 23, mt_exam: 34, ft_s1: 16, ft_q1: 22, ft_q2: 34, ft_exam: 31, mt_raw: 2.9167, ft_raw: 2.5527, ave: 2.7347, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2023100701", name: "ANTONIO, Glory Joy Ocampo", mt_s2: 1, mt_r1: 10, mt_q1: 10, mt_q2: 9, mt_exam: 22, ft_s1: 17, ft_q1: 18, ft_q2: 15, ft_exam: 17, mt_raw: 3.6471, ft_raw: 3.3233, ave: 3.4852, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101511", name: "ARAYATA, Johannah Zyrelle Baniqued", mt_s2: 5, mt_r1: 10, mt_q1: 11, mt_q2: 22, mt_exam: 27, ft_s1: 15, ft_q1: 24, ft_q2: 24, ft_exam: 24, mt_raw: 3.1533, ft_raw: 2.9160, ave: 3.0347, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024101425", name: "BALAGTAS, Jairaness Alpindo", mt_s2: 9, mt_r1: 10, mt_q1: 13, mt_q2: 15, mt_exam: 26, ft_s1: 16, ft_q1: 22, ft_q2: 20, ft_exam: 29, mt_raw: 3.1400, ft_raw: 2.8367, ave: 2.9883, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100503", name: "BALTAR, Milky Grace Rigor", mt_s2: 5, mt_r1: 10, mt_q1: 23, mt_q2: 24, mt_exam: 37, ft_s1: 18, ft_q1: 26, ft_q2: 30, ft_exam: 37, mt_raw: 2.5800, ft_raw: 2.2900, ave: 2.4350, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024101316", name: "BANAG, Irish Anne Bernabe", mt_s2: 7, mt_r1: 10, mt_q1: 11, mt_q2: 13, mt_exam: 28, ft_s1: 18, ft_q1: 20, ft_q2: 32, ft_exam: 34, mt_raw: 3.2133, ft_raw: 2.4680, ave: 2.8407, mt_enc: "5.00", ft_enc: "2.75" },
+            { id: "2023101844", name: "BARELA, Justine Caplis", mt_s2: 5, mt_r1: 9, mt_q1: 22, mt_q2: 27, mt_exam: 39, ft_s1: 16, ft_q1: 26, ft_q2: 28, ft_exam: 32, mt_raw: 2.5350, ft_raw: 2.5387, ave: 2.5368, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2022102015", name: "CANUELA, Ella Buhay", mt_s2: 6, mt_r1: 10, mt_q1: 9, mt_q2: 15, mt_exam: 30, ft_s1: 0, ft_q1: 18, mt_q2: 10, ft_exam: 23, mt_raw: 3.1771, ft_raw: 3.7900, ave: 3.4836, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100004", name: "CASTRO, Princess Jewell Razon", mt_s2: 5, mt_r1: 9, mt_q1: 11, mt_q2: 26, mt_exam: 28, ft_s1: 14, ft_q1: 20, ft_q2: 25, ft_exam: 28, mt_raw: 3.1017, ft_raw: 2.8933, ave: 2.9975, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024101397", name: "DEL MUNDO, John Kevin Valerio", mt_s2: 1, mt_r1: 8, mt_q1: 21, mt_q2: 24, mt_exam: 27, ft_s1: 16, ft_q1: 21, ft_q2: 30, ft_exam: 38, mt_raw: 3.1000, ft_raw: 2.4267, ave: 2.7633, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100561", name: "DIAZ, Jolina Mendaros", mt_s2: 10, mt_r1: 9, mt_q1: 23, mt_q2: 41, mt_exam: 37, ft_s1: 18, ft_q1: 25, ft_q2: 35, ft_exam: 40, mt_raw: 2.1251, ft_raw: 2.1400, ave: 2.1325, mt_enc: "2.00", ft_enc: "2.25" },
+            { id: "2024101480", name: "ELLAMIL, Harley Jake Tubban", mt_s2: 9, mt_r1: 10, mt_q1: 26, mt_q2: 35, mt_exam: 37, ft_s1: 18, ft_q1: 21, ft_q2: 35, ft_exam: 39, mt_raw: 2.2167, ft_raw: 2.2500, ave: 2.2333, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100737", name: "EMAN, Darel Bagsic", mt_s2: 8, mt_r1: 9, mt_q1: 20, mt_q2: 28, mt_exam: 26, ft_s1: 17, ft_q1: 25, ft_q2: 37, ft_exam: 31, mt_raw: 2.8583, ft_raw: 2.4113, ave: 2.6348, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2023101127", name: "FELICIANO, Tom Russell Macaspac", mt_s2: 5, mt_r1: 10, mt_q1: 20, mt_q2: 25, mt_exam: 28, ft_s1: 16, ft_q1: 19, ft_q2: 25, ft_exam: 37, mt_raw: 2.8933, ft_raw: 2.5767, ave: 2.7350, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024101672", name: "FERNANDEZ, Mark Angelo Patrick Balignasay", mt_s2: 10, mt_r1: 10, mt_q1: 19, mt_q2: 31, mt_exam: 30, ft_s1: 16, ft_q1: 23, ft_q2: 32, ft_exam: 39, mt_raw: 2.6033, ft_raw: 2.3247, ave: 2.4640, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2023103836", name: "FERRER, Mhar Antoni Nadal", mt_s2: 6, mt_r1: 10, mt_q1: 20, mt_q2: 32, mt_exam: 31, ft_s1: 17, ft_q1: 22, ft_q2: 29, ft_exam: 38, mt_raw: 2.6567, ft_raw: 2.3893, ave: 2.5230, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024801129", name: "GAMALINDA, Erwin John Abad", mt_s2: 9, mt_r1: 10, mt_q1: 20, mt_q2: 22, mt_exam: 31, ft_s1: 18, ft_q1: 24, ft_q2: 27, ft_exam: 34, mt_raw: 2.7333, ft_raw: 2.4680, ave: 2.6007, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100240", name: "GARCIA, Kirsten Cyrille Cayanan", mt_s2: 9, mt_r1: 10, mt_q1: 17, mt_q2: 16, mt_exam: 26, ft_s1: 15, ft_q1: 22, ft_q2: 25, ft_exam: 35, mt_raw: 3.0433, ft_raw: 2.6100, ave: 2.8267, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024101453", name: "GARCIA, Princess Fredah Guzman", mt_s2: 8, mt_r1: 10, mt_q1: 24, mt_q2: 45, mt_exam: 41, ft_s1: 16, ft_q1: 26, ft_q2: 28, ft_exam: 45, mt_raw: 2.0000, ft_raw: 2.1487, ave: 2.0743, mt_enc: "2.00", ft_enc: "2.00" },
+            { id: "2024100592", name: "GERMINO, Mika Padawan", mt_s2: 9, mt_r1: 10, mt_q1: 14, mt_q2: 20, mt_exam: 37, ft_s1: 16, ft_q1: 22, ft_q2: 35, ft_exam: 39, mt_raw: 2.7067, ft_raw: 2.2967, ave: 2.5017, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100745", name: "HERMOGENO, Donna Mae Mabanta", mt_s2: 10, mt_r1: 9, mt_q1: 16, mt_q2: 31, mt_exam: 30, ft_s1: 18, ft_q1: 23, ft_q2: 25, ft_exam: 32, mt_raw: 2.7083, ft_raw: 2.5800, ave: 2.6442, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024101574", name: "JALOTJOT, Christian Delos Reyes", mt_s2: 10, mt_r1: 8, mt_q1: 25, mt_q2: 27, mt_exam: 32, ft_s1: 16, ft_q1: 26, ft_q2: 21, ft_exam: 40, mt_raw: 2.5500, ft_raw: 2.4107, ave: 2.4803, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024101665", name: "JAVIER, John Aron Dizon", mt_s2: 10, mt_r1: 10, mt_q1: 21, mt_q2: 30, mt_exam: 37, ft_s1: 16, ft_q1: 16, ft_q2: 32, ft_exam: 24, mt_raw: 2.3700, ft_raw: 2.9147, ave: 2.6423, mt_enc: "2.25", ft_enc: "2.75" },
+            { id: "2021300927", name: "MADLANGBAYAN, Gabriel Aidan Liwanag", mt_s2: 9, mt_r1: 10, mt_q1: 15, mt_q2: 15, mt_exam: 29, ft_s1: 16, ft_q1: 22, ft_q2: 20, ft_exam: 24, mt_raw: 3.0100, ft_raw: 2.9867, ave: 2.9983, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100267", name: "MALLARI, Jonel Sicat", mt_s2: 10, mt_r1: 9, mt_q1: 18, mt_q2: 25, mt_exam: 25, ft_s1: 16, ft_q1: 20, ft_q2: 27, ft_exam: 39, mt_raw: 2.9183, ft_raw: 2.4647, ave: 2.6915, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100023", name: "MALONZO, Bea Ganitnit", mt_s2: 5, mt_r1: 10, mt_q1: 28, mt_q2: 39, mt_exam: 41, ft_s1: 18, ft_q1: 26, ft_q2: 41, ft_exam: 41, mt_raw: 2.1100, ft_raw: 1.9940, ave: 2.0520, mt_enc: "2.00", ft_enc: "2.00" },
+            { id: "2024100359", name: "MAMUAD, Shaina Marie Del Mar", mt_s2: 10, mt_r1: 10, mt_q1: 26, mt_q2: 31, mt_exam: 29, ft_s1: 18, ft_q1: 25, ft_q2: 36, ft_exam: 39, mt_raw: 2.4933, ft_raw: 2.1540, ave: 2.3237, mt_enc: "2.50", ft_enc: "2.25" },
+            { id: "2022100446", name: "MANGAMPO, Carl Jhonson Manzano", mt_s2: 0, mt_r1: 8, mt_q1: 13, mt_q2: 3, mt_exam: 17, ft_s1: 0, ft_q1: 0, ft_q2: 23, ft_exam: 27, mt_raw: 3.9400, ft_raw: 3.8220, ave: 3.8810, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024801686", name: "MANICAD, John Arvin Gonzales", mt_s2: 10, mt_r1: 10, mt_q1: 20, mt_q2: 28, mt_exam: 32, ft_s1: 17, ft_q1: 25, ft_q2: 36, ft_exam: 38, mt_raw: 2.5733, ft_raw: 2.2173, ave: 2.3953, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100442", name: "MANUEL, Marjon Pagaling", mt_s2: 10, mt_r1: 8, mt_q1: 32, mt_q2: 34, mt_exam: 33, ft_s1: 17, ft_q1: 29, ft_q2: 36, ft_exam: 36, mt_raw: 2.2633, ft_raw: 2.1973, ave: 2.2303, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100415", name: "MANZANO, Diether Depayso", mt_s2: 10, mt_r1: 10, mt_q1: 33, mt_q2: 36, mt_exam: 34, ft_s1: 17, ft_q1: 30, ft_q2: 33, ft_exam: 35, mt_raw: 2.1200, ft_raw: 2.2553, ave: 2.1877, mt_enc: "2.00", ft_enc: "2.25" },
+            { id: "2024801090", name: "MASANQUE, Adilene Grace Regala", mt_s2: 10, mt_r1: 9, mt_q1: 17, mt_q2: 24, mt_exam: 29, ft_s1: 16, ft_q1: 24, ft_q2: 26, ft_exam: 32, mt_raw: 2.8350, ft_raw: 2.6107, ave: 2.7228, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024101048", name: "MELEGRITO, Sophia Lianne Rose Valete", mt_s2: 10, mt_r1: 10, mt_q1: 25, mt_q2: 22, mt_exam: 30, ft_s1: 17, ft_q1: 25, ft_q2: 40, ft_exam: 19, mt_raw: 2.6333, ft_raw: 2.7233, ave: 2.6783, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024100771", name: "NATAD, Faith Arwen Cruz", mt_s2: 4, mt_r1: 9, mt_q1: 14, mt_q2: 22, mt_exam: 32, ft_s1: 18, ft_q1: 17, ft_q2: 30, ft_exam: 24, mt_raw: 3.0183, ft_raw: 2.8600, ave: 2.9392, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100332", name: "OVEJERA, Queena Fame Manuel", mt_s2: 10, mt_r1: 10, mt_q1: 28, mt_q2: 25, mt_exam: 29, ft_s1: 16, ft_q1: 25, ft_q2: 33, ft_exam: 39, mt_raw: 2.5533, ft_raw: 2.2687, ave: 2.4110, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100313", name: "PAEZ, Mark Joseph Dungca", mt_s2: 10, mt_r1: 8, mt_q1: 12, mt_q2: 17, mt_exam: 28, ft_s1: 13, ft_q1: 22, ft_q2: 22, ft_exam: 27, mt_raw: 3.1117, ft_raw: 2.9647, ave: 3.0382, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100124", name: "PASION, Joshua Emmanuel Dizon", mt_s2: 9, mt_r1: 10, mt_q1: 6, mt_q2: 17, mt_exam: 24, ft_s1: 15, ft_q1: 16, ft_q2: 19, ft_exam: 24, mt_raw: 3.3067, ft_raw: 3.1560, ave: 3.2313, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101799", name: "PEREZ, Mary Grace _", mt_s2: 0, mt_r1: 10, mt_q1: 13, mt_q2: 14, mt_exam: 15, ft_s1: 12, ft_q1: 17, ft_q2: 16, ft_exam: 22, mt_raw: 3.7567, ft_raw: 3.3440, ave: 3.5503, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100675", name: "PIÑERO, Nicolesie Asuncion", mt_s2: 10, mt_r1: 9, mt_q1: 26, mt_q2: 18, mt_exam: 28, ft_s1: 17, ft_q1: 20, ft_q2: 39, ft_exam: 30, mt_raw: 2.7850, ft_raw: 2.5093, ave: 2.6472, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024800795", name: "RAMOS, Angelika Mae", mt_s2: 10, mt_r1: 10, mt_q1: 8, mt_q2: 14, mt_exam: 17, ft_s1: 18, ft_q1: 23, ft_q2: 25, ft_exam: 32, mt_raw: 3.4661, ft_raw: 2.5800, ave: 3.0230, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100987", name: "RITA, Hazel Anne Lazaro", mt_s2: 3, mt_r1: 10, mt_q1: 16, mt_q2: 30, mt_exam: 36, ft_s1: 17, ft_q1: 23, ft_q2: 29, ft_exam: 37, mt_raw: 2.7100, ft_raw: 2.3993, ave: 2.5547, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100960", name: "SADUCOS, Isagani, Jr. Sanchez", mt_s2: 10, mt_r1: 10, mt_q1: 20, mt_q2: 41, mt_exam: 35, ft_s1: 18, ft_q1: 28, ft_q2: 32, ft_exam: 37, mt_raw: 2.2667, ft_raw: 2.2180, ave: 2.2423, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100295", name: "SALES, Jeni Lorain Gomez", mt_s2: 5, mt_r1: 10, mt_q1: 19, mt_q2: 30, mt_exam: 28, ft_s1: 16, ft_q1: 23, ft_q2: 17, ft_exam: 28, mt_raw: 2.8300, ft_raw: 2.8947, ave: 2.8623, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024100263", name: "SANTOS, James Ryan Dela Rosa", mt_s2: 10, mt_r1: 9, mt_q1: 15, mt_q2: 24, mt_exam: 33, ft_s1: 18, ft_q1: 20, ft_q2: 31, ft_exam: 27, mt_raw: 2.7550, ft_raw: 2.6940, ave: 2.7245, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2024101361", name: "STA. MARINA, Jennylyn Fabian", mt_s2: 0, mt_r1: 10, mt_q1: 13, mt_q2: 30, mt_exam: 35, ft_s1: 18, ft_q1: 24, ft_q2: 32, ft_exam: 34, mt_raw: 2.8900, ft_raw: 2.3880, ave: 2.6390, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024101346", name: "TIONGSON, Jeddah Andaya", mt_s2: 10, mt_r1: 10, mt_q1: 14, mt_q2: 26, mt_exam: 23, ft_s1: 18, ft_q1: 19, ft_q2: 24, ft_exam: 26, mt_raw: 2.9967, ft_raw: 2.8560, ave: 2.9263, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2023100226", name: "TIRU, James Cadiang", mt_s2: 9, mt_r1: 10, mt_q1: 26, mt_q2: 25, mt_exam: 36, ft_s1: 16, ft_q1: 25, ft_q2: 28, ft_exam: 35, mt_raw: 2.3809, ft_raw: 2.4687, ave: 2.4248, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100017", name: "TOLENTINO, Kenneth Glen Pineda", mt_s2: 5, mt_r1: 10, mt_q1: 18, mt_q2: 24, mt_exam: 31, ft_s1: 18, ft_q1: 29, ft_q2: 32, ft_exam: 41, mt_raw: 2.8600, ft_raw: 2.0780, ave: 2.4690, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2022201207", name: "TOLENTINO, Mark Angelo Mendoza", mt_s2: 2, mt_r1: 9, mt_q1: 10, mt_q2: 12, mt_exam: 24, ft_s1: 15, ft_q1: 11, ft_q2: 15, ft_exam: 19, mt_raw: 3.5650, ft_raw: 3.4700, ave: 3.5175, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100396", name: "TRINIDAD, Albert Ryan Restua", mt_s2: 5, mt_r1: 8, mt_q1: 6, mt_q2: 22, mt_exam: 16, ft_s1: 15, ft_q1: 12, ft_q2: 15, ft_exam: 28, mt_raw: 3.6433, ft_raw: 3.1800, ave: 3.4117, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100222", name: "TRINIDAD, James Nathaniel Villamayor", mt_s2: 2, mt_r1: 10, mt_q1: 7, mt_q2: 17, mt_exam: 23, ft_s1: 15, ft_q1: 18, ft_q2: 15, ft_exam: 24, mt_raw: 3.5267, ft_raw: 3.1800, ave: 3.3533, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101562", name: "UYCOCO, Cayle Jaztin Nodora", mt_s2: 0, mt_r1: 10, mt_q1: 9, mt_q2: 20, mt_exam: 17, ft_s1: 16, ft_q1: 25, ft_q2: 25, ft_exam: 36, mt_raw: 3.6767, ft_raw: 2.4867, ave: 3.0817, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100241", name: "VINUYA, Andrea Bayani", mt_s2: 8, mt_r1: 9, mt_q1: 12, mt_q2: 25, mt_exam: 30, ft_s1: 17, ft_q1: 17, ft_q2: 19, ft_exam: 27, mt_raw: 2.9483, ft_raw: 2.9793, ave: 2.9638, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100028", name: "ADAJAR, Janna Pauline Sacman", mt_s2: 5, mt_r1: 9, mt_q1: 18, mt_q2: 19, mt_exam: 28, ft_s1: 17, ft_q1: 29, ft_q2: 34, ft_exam: 33, mt_raw: 3.0783, ft_raw: 2.3193, ave: 2.6988, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100303", name: "AGUSTIN, Angelic Gael Suti", mt_s2: 9, mt_r1: 10, mt_q1: 21, mt_q2: 23, mt_exam: 24, ft_s1: 16, ft_q1: 18, ft_q2: 22, ft_exam: 37, mt_raw: 2.9067, ft_raw: 2.6447, ave: 2.7757, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100259", name: "ALONZO, Rasheed Dominique Refugia", mt_s2: 4, mt_r1: 10, mt_q1: 18, mt_q2: 18, mt_exam: 28, ft_s1: 17, ft_q1: 23, ft_q2: 28, ft_exam: 40, mt_raw: 3.0800, ft_raw: 2.3253, ave: 2.7027, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100867", name: "ARCE, Stephen Josh Tababa", mt_s2: 8, mt_r1: 6, mt_q1: 13, mt_q2: 20, mt_exam: 25, ft_s1: 18, ft_q1: 19, ft_q2: 16, ft_exam: 31, mt_raw: 3.2367, ft_raw: 2.8340, ave: 3.0353, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2023100522", name: "BANTIGUE, Daniela Joy Eria", mt_s2: 5, mt_r1: 10, mt_q1: 21, mt_q2: 18, mt_exam: 24, ft_s1: 18, ft_q1: 21, ft_q2: 25, ft_exam: 35, mt_raw: 3.1100, ft_raw: 2.5300, ave: 2.8200, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024101631", name: "CABRERA, Mark Angelo Baltazar", mt_s2: 8, mt_r1: 10, mt_q1: 10, mt_q2: 18, mt_exam: 35, ft_s1: 17, ft_q1: 17, ft_q2: 25, ft_exam: 25, mt_raw: 2.9100, ft_raw: 2.9433, ave: 2.9267, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2023300428", name: "CAMPO, Irvine Lugtu", mt_s2: 9, mt_r1: 10, mt_q1: 23, mt_q2: 16, mt_exam: 31, ft_s1: 17, ft_q1: 21, ft_q2: 21, ft_exam: 30, mt_raw: 2.7733, ft_raw: 2.7773, ave: 2.7753, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2023101120", name: "CAOAGDAN, Charlene Olfindo", mt_s2: 8, mt_r1: 10, mt_q1: 28, mt_q2: 27, mt_exam: 36, ft_s1: 18, ft_q1: 23, ft_q2: 28, ft_exam: 31, mt_raw: 2.3700, ft_raw: 2.5620, ave: 2.4660, mt_enc: "2.25", ft_enc: "2.50" },
+            { id: "2024101272", name: "CORTES, Jobelle Villanueva", mt_s2: 5, mt_r1: 10, mt_q1: 19, mt_q2: 31, mt_exam: 29, ft_s1: 17, ft_q1: 25, ft_q2: 29, ft_exam: 44, mt_raw: 2.7833, ft_raw: 2.1493, ave: 2.4663, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024801563", name: "DOMINGO, Ralph Christian Tañedo", mt_s2: 5, mt_r1: 10, mt_q1: 17, mt_q2: 11, mt_exam: 23, ft_s1: 16, ft_q1: 17, ft_q2: 21, ft_exam: 37, mt_raw: 3.3022, ft_raw: 2.6807, ave: 2.9914, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024101681", name: "EDUARTE, Eduardo Romeo II Salazar", mt_s2: 7, mt_r1: 10, mt_q1: 21, mt_q2: 26, mt_exam: 33, ft_s1: 17, ft_q1: 17, ft_q2: 27, ft_exam: 36, mt_raw: 2.6467, ft_raw: 2.5813, ave: 2.6140, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2023101270", name: "FRANCIA, Grachel Joy Casingal", mt_s2: 7, mt_r1: 9, mt_q1: 11, mt_q2: 15, mt_exam: 25, ft_s1: 16, ft_q1: 15, ft_q2: 23, ft_exam: 25, mt_raw: 3.3150, ft_raw: 3.0487, ave: 3.1818, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101393", name: "GABRIEL, Gabriel Franchesco Santos", mt_s2: 4, mt_r1: 9, mt_q1: 5, mt_q2: 14, mt_exam: 21, ft_s1: 16, ft_q1: 12, ft_q2: 19, ft_exam: 17, mt_raw: 3.6617, ft_raw: 3.4127, ave: 3.5372, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023101144", name: "GABRIEL, Lander Cabinian", mt_s2: 4, mt_r1: 10, mt_q1: 26, mt_q2: 37, mt_exam: 34, ft_s1: 17, ft_q1: 20, ft_q2: 31, ft_exam: 36, mt_raw: 2.4233, ft_raw: 2.4573, ave: 2.4403, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024101186", name: "GOMEZ, Charm Iya Leeane Pheona Lacanlale", mt_s2: 2, mt_r1: 10, mt_q1: 12, mt_q2: 16, mt_exam: 18, ft_s1: 16, ft_q1: 15, ft_q2: 11, ft_exam: 16, mt_raw: 3.5663, ft_raw: 3.5107, ave: 3.5385, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101017", name: "GONZALES, Dianne Emmanuelle Sales", mt_s2: 7, mt_r1: 10, mt_q1: 12, mt_q2: 21, mt_exam: 26, ft_s1: 17, ft_q1: 22, ft_q2: 23, ft_exam: 28, mt_raw: 3.0810, ft_raw: 2.7853, ave: 2.9332, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2023100604", name: "GOPEZ, Dexter Jane Sanchez", mt_s2: 4, mt_r1: 8, mt_q1: 9, mt_q2: 17, mt_exam: 31, ft_s1: 17, ft_q1: 22, ft_q2: 29, ft_exam: 23, mt_raw: 3.2467, ft_raw: 2.8393, ave: 3.0430, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024101309", name: "GRANIL, Erick Tangonan", mt_s2: 2, mt_r1: 10, mt_q1: 15, mt_q2: 23, mt_exam: 22, ft_s1: 15, ft_q1: 23, ft_q2: 20, ft_exam: 37, mt_raw: 3.2637, ft_raw: 2.6100, ave: 2.9368, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024800156", name: "GUERRERO, Jazmine Laquindanum", mt_s2: 3, mt_r1: 10, mt_q1: 16, mt_q2: 20, mt_exam: 36, ft_s1: 18, ft_q1: 24, ft_q2: 30, ft_exam: 42, mt_raw: 2.8227, ft_raw: 2.1800, ave: 2.5013, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2023102545", name: "GUIEB, Crystal Joy Caputol", mt_s2: 9, mt_r1: 10, mt_q1: 16, mt_q2: 19, mt_exam: 28, ft_s1: 14, ft_q1: 15, ft_q2: 23, ft_exam: 32, mt_raw: 2.9533, ft_raw: 2.9053, ave: 2.9293, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024100010", name: "HIPOLITO, Atasha Czeline Halili", mt_s2: 4, mt_r1: 10, mt_q1: 11, mt_q2: 18, mt_exam: 27, ft_s1: 14, ft_q1: 20, ft_q2: 21, ft_exam: 30, mt_raw: 3.2500, ft_raw: 2.8973, ave: 3.0737, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2022100315", name: "LOPEZ, Rodchill Manalastas", mt_s2: 3, mt_r1: 10, mt_q1: 18, mt_q2: 19, mt_exam: 26, ft_s1: 14, ft_q1: 20, ft_q2: 18, ft_exam: 36, mt_raw: 3.1533, ft_raw: 2.7653, ave: 2.9593, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2023101051", name: "LUMIBAO, Carl Simon Liquiran", mt_s2: 8, mt_r1: 10, mt_q1: 4, mt_q2: 17, mt_exam: 26, ft_s1: 18, ft_q1: 19, ft_q2: 19, ft_exam: 24, mt_raw: 3.3167, ft_raw: 2.9960, ave: 3.1563, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023100902", name: "MABUNGA, Vladimer Tudla", mt_s2: 4, mt_r1: 10, mt_q1: 15, mt_q2: 21, mt_exam: 22, ft_s1: 14, ft_q1: 17, ft_q2: 25, ft_exam: 25, mt_raw: 3.2700, ft_raw: 3.0433, ave: 3.1567, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2022103317", name: "MAGTOTO, Aira Marie Dizon", mt_s2: 0, mt_r1: 10, mt_q1: 2, mt_q2: 13, mt_exam: 19, ft_s1: 15, ft_q1: 16, ft_q2: 16, ft_exam: 25, mt_raw: 3.8733, ft_raw: 3.1740, ave: 3.5237, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023101275", name: "MALLARI, Liana Marielle Canda", mt_s2: 7, mt_r1: 10, mt_q1: 25, mt_q2: 37, mt_exam: 36, ft_s1: 13, ft_q1: 24, ft_q2: 31, ft_exam: 42, mt_raw: 2.2933, ft_raw: 2.3307, ave: 2.3120, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2023203353", name: "MANUEL, Nicolle Anne Dijamco", mt_s2: 3, mt_r1: 9, mt_q1: 12, mt_q2: 16, mt_exam: 17, ft_s1: 14, ft_q1: 16, ft_q2: 18, ft_exam: 25, mt_raw: 3.6383, ft_raw: 3.1753, ave: 3.4068, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024100201", name: "MAURICIO, Maria Princess Rone", mt_s2: 7, mt_r1: 10, mt_q1: 23, mt_q2: 22, mt_exam: 28, ft_s1: 17, ft_q1: 23, ft_q2: 29, ft_exam: 41, mt_raw: 2.7813, ft_raw: 2.2793, ave: 2.5303, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100238", name: "MIRANDA, Mark Laurenz Yandan", mt_s2: 5, mt_r1: 8, mt_q1: 10, mt_q2: 12, mt_exam: 18, ft_s1: 17, ft_q1: 9, ft_q2: 18, ft_exam: 21, mt_raw: 3.6430, ft_raw: 3.3353, ave: 3.4892, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101742", name: "NAVAERA, Adiel Brina De Dios", mt_s2: 3, mt_r1: 10, mt_q1: 5, mt_q2: 15, mt_exam: 23, ft_s1: 16, ft_q1: 12, ft_q2: 15, ft_exam: 24, mt_raw: 3.5700, ft_raw: 3.2667, ave: 3.4183, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101136", name: "NOORA, Lance Cedrick Borinaga", mt_s2: 6, mt_r1: 10, mt_q1: 14, mt_q2: 23, mt_exam: 30, ft_s1: 18, ft_q1: 27, ft_q2: 22, ft_exam: 34, mt_raw: 2.9567, ft_raw: 2.4880, ave: 2.7223, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100268", name: "NOVALES, Kristine Cielo De Vera", mt_s2: 5, mt_r1: 10, mt_q1: 21, mt_q2: 25, mt_exam: 34, ft_s1: 16, ft_q1: 21, ft_q2: 23, ft_exam: 28, mt_raw: 2.6423, ft_raw: 2.8387, ave: 2.7405, mt_enc: "2.75", ft_enc: "2.75" },
+            { id: "2023100013", name: "ORZAME, Ryza Karylle Espinoli", mt_s2: 4, mt_r1: 9, mt_q1: 21, mt_q2: 12, mt_exam: 19, ft_s1: 16, ft_q1: 22, ft_q2: 24, ft_exam: 33, mt_raw: 3.4350, ft_raw: 2.6527, ave: 3.0438, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100227", name: "PAGADUAN, Gerald Manalastas", mt_s2: 4, mt_r1: 9, mt_q1: 20, mt_q2: 25, mt_exam: 29, ft_s1: 16, ft_q1: 26, ft_q2: 28, ft_exam: 33, mt_raw: 2.9383, ft_raw: 2.5087, ave: 2.7235, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100895", name: "PAULO, Paula Marie Torres", mt_s2: 4, mt_r1: 9, mt_q1: 8, mt_q2: 11, mt_exam: 20, ft_s1: 12, ft_q1: 19, ft_q2: 14, ft_exam: 18, mt_raw: 3.6817, ft_raw: 3.4560, ave: 3.5688, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023101959", name: "PELAYO, Cyrene De Lara", mt_s2: 8, mt_r1: 10, mt_q1: 24, mt_q2: 20, mt_exam: 34, ft_s1: 15, ft_q1: 28, ft_q2: 30, ft_exam: 43, mt_raw: 2.6267, ft_raw: 2.1700, ave: 2.3983, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2023101469", name: "PEREZ, Leeann Nathaly Dungca", mt_s2: 0, mt_r1: 10, mt_q1: 11, mt_q2: 11, mt_exam: 22, ft_s1: 11, ft_q1: 10, ft_q2: 12, ft_exam: 22, mt_raw: 3.6367, ft_raw: 3.5813, ave: 3.6090, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023104153", name: "PERNITES, Angel Faye Guevarra", mt_s2: 6, mt_r1: 9, mt_q1: 9, mt_q2: 12, mt_exam: 23, ft_s1: 18, ft_q1: 16, ft_q2: 15, ft_exam: 27, mt_raw: 3.4950, ft_raw: 3.0300, ave: 3.2625, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024803163", name: "PINEDA, Marielle Tiru", mt_s2: 4, mt_r1: 10, mt_q1: 21, mt_q2: 28, mt_exam: 33, ft_s1: 16, ft_q1: 24, ft_q2: 28, ft_exam: 32, mt_raw: 2.6538, ft_raw: 2.5787, ave: 2.6163, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100287", name: "PUNZALAN, John Edward", mt_s2: 6, mt_r1: 10, mt_q1: 13, mt_q2: 13, mt_exam: 26, ft_s1: 16, ft_q1: 19, ft_q2: 22, ft_exam: 25, mt_raw: 3.2243, ft_raw: 2.9847, ave: 3.1045, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2024100633", name: "SANCHEZ, Roi Vince Quimado", mt_s2: 6, mt_r1: 9, mt_q1: 22, mt_q2: 32, mt_exam: 38, ft_s1: 17, ft_q1: 28, ft_q2: 34, ft_exam: 34, mt_raw: 2.4517, ft_raw: 2.3093, ave: 2.3805, mt_enc: "2.50", ft_enc: "2.50" },
+            { id: "2024100916", name: "SANGALANG, Kenneth Brian Manalang", mt_s2: 4, mt_r1: 9, mt_q1: 16, mt_q2: 23, mt_exam: 25, ft_s1: 16, ft_q1: 24, ft_q2: 23, ft_exam: 36, mt_raw: 3.1342, ft_raw: 2.5387, ave: 2.8364, mt_enc: "3.00", ft_enc: "2.75" },
+            { id: "2024100601", name: "SICAT, Lleonise Danne Fernando", mt_s2: 5, mt_r1: 9, mt_q1: 18, mt_q2: 26, mt_exam: 32, ft_s1: 16, ft_q1: 24, ft_q2: 27, ft_exam: 37, mt_raw: 2.7937, ft_raw: 2.4447, ave: 2.6192, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024100220", name: "SILVESTRE, Kristiann Lloyd", mt_s2: 8, mt_r1: 10, mt_q1: 8, mt_q2: 22, mt_exam: 22, ft_s1: 15, ft_q1: 21, ft_q2: 22, ft_exam: 35, mt_raw: 3.2733, ft_raw: 2.6780, ave: 2.9757, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2023100949", name: "SORIANO, Carla Shane Monteza", mt_s2: 6, mt_r1: 10, mt_q1: 18, mt_q2: 20, mt_exam: 26, ft_s1: 16, ft_q1: 18, ft_q2: 25, ft_exam: 22, mt_raw: 3.0467, ft_raw: 3.0467, ave: 3.0467, mt_enc: "3.00", ft_enc: "3.00" },
+            { id: "2024101267", name: "TAGUINOD, John Patrick Bautista", mt_s2: 1, mt_r1: 8, mt_q1: 7, mt_q2: 13, mt_exam: 25, ft_s1: 9, ft_q1: 14, ft_q2: 16, ft_exam: 29, mt_raw: 3.6233, ft_raw: 3.2940, ave: 3.4587, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2024101368", name: "TAMIANA, Maxine Beatrice Saplan", mt_s2: 11, mt_r1: 9, mt_q1: 22, mt_q2: 35, mt_exam: 36, ft_s1: 18, ft_q1: 23, ft_q2: 30, ft_exam: 42, mt_raw: 2.3117, ft_raw: 2.2000, ave: 2.2558, mt_enc: "2.25", ft_enc: "2.25" },
+            { id: "2024100851", name: "TOLENTINO, Ciara Kate Dizon", mt_s2: 2, mt_r1: 10, mt_q1: 7, mt_q2: 23, mt_exam: 25, ft_s1: 16, ft_q1: 18, ft_q2: 16, ft_exam: 33, mt_raw: 3.3667, ft_raw: 2.8607, ave: 3.1137, mt_enc: "5.00", ft_enc: "3.00" },
+            { id: "2023101408", name: "TOLENTINO, Mary Agnes Navarro", mt_s2: 10, mt_r1: 10, mt_q1: 12, mt_q2: 19, mt_exam: 35, ft_s1: 14, ft_q1: 16, ft_q2: 16, ft_exam: 26, mt_raw: 2.7933, ft_raw: 3.1773, ave: 2.9853, mt_enc: "2.75", ft_enc: "3.00" },
+            { id: "2023100545", name: "TORRES, Blessilda Ann Dela Cruz", mt_s2: 4, mt_r1: 10, mt_q1: 8, mt_q2: 12, mt_exam: 19, ft_s1: 9, ft_q1: 14, ft_q2: 16, ft_exam: 22, mt_raw: 3.6500, ft_raw: 3.5040, ave: 3.5770, mt_enc: "5.00", ft_enc: "5.00" },
+            { id: "2023101018", name: "TORRES, Dane Eliz Pardillo", mt_s2: 10, mt_r1: 10, mt_q1: 14, mt_q2: 24, mt_exam: 35, ft_s1: 16, ft_q1: 18, ft_q2: 25, ft_exam: 31, mt_raw: 2.6175, ft_raw: 2.7767, ave: 2.6971, mt_enc: "2.50", ft_enc: "2.75" },
+            { id: "2024802502", name: "VALDEZ, Jhana Marie Pama", mt_s2: 5, mt_r1: 10, mt_q1: 21, mt_q2: 29, mt_exam: 26, ft_s1: 17, ft_q1: 21, ft_q2: 28, ft_exam: 39, mt_raw: 2.8277, ft_raw: 2.3953, ave: 2.6115, mt_enc: "2.75", ft_enc: "2.50" },
+            { id: "2024801233", name: "VICENTE, Jhon Lester Bandonil", mt_s2: 4, mt_r1: 8, mt_q1: 11, mt_q2: 20, mt_exam: 20, ft_s1: 17, ft_q1: 20, ft_q2: 23, ft_exam: 23, mt_raw: 3.4867, ft_raw: 2.9753, ave: 3.2310, mt_enc: "5.00", ft_enc: "5.00" }
+        ];
+
+        function searchGrade() {
+            const input = document.getElementById('studentId').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            const errorArea = document.getElementById('errorArea');
+            
+            resultArea.classList.add('hidden');
+            errorArea.classList.add('hidden');
+
+            if (!input) return;
+
+            const student = gradeData.find(s => s.id === input);
+
+            if (student) {
+                // Header Info
+                document.getElementById('studentName').textContent = student.name;
+                document.getElementById('displayId').textContent = "STUDENT NO. " + student.id;
+
+                // Midterm Breakdown
+                document.getElementById('mt_s2').textContent = student.mt_s2;
+                document.getElementById('mt_r1').textContent = student.mt_r1;
+                document.getElementById('mt_q1').textContent = student.mt_q1;
+                document.getElementById('mt_q2').textContent = student.mt_q2;
+                document.getElementById('mt_exam').textContent = student.mt_exam;
+                document.getElementById('mt_raw').textContent = student.mt_raw.toFixed(4);
+                document.getElementById('mt_encoded').textContent = student.mt_enc;
+
+                // Final Term Breakdown
+                document.getElementById('ft_s1').textContent = student.ft_s1;
+                document.getElementById('ft_q1').textContent = student.ft_q1;
+                document.getElementById('ft_q2').textContent = student.ft_q2;
+                document.getElementById('ft_exam').textContent = student.ft_exam;
+                document.getElementById('ft_raw').textContent = student.ft_raw.toFixed(4);
+                document.getElementById('ft_encoded').textContent = student.ft_enc;
+
+                // General Summary
+                document.getElementById('gen_ave').textContent = student.ave.toFixed(4);
+
+                resultArea.classList.remove('hidden');
+            } else {
+                errorArea.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
